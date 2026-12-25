@@ -1,10 +1,12 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hi 명함 제작기</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#20232b;background:#f4f5f7;font:15px Arial,"Malgun Gothic",sans-serif;word-break:keep-all}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{background:white;border-bottom:1px solid #ddd;padding:18px 5vw}b{color:#b40022;font:italic bold 30px Georgia;margin-right:10px}strong{font-size:19px}main{display:grid;grid-template-columns:360px 1fr;gap:28px;max-width:1200px;margin:32px auto;padding:0 24px}aside,article{background:white;border:1px solid #e1e3e7;border-radius:16px;padding:22px}h2{font-size:18px;margin:0}button,select,input{font:inherit;border:1px solid #d6d9df;border-radius:8px;padding:10px;background:white;color:inherit;min-width:0}button{cursor:pointer;font-size:14px;font-weight:bold}button:hover{border-color:#af0021}button.primary{color:white;background:#ad0020;padding:13px 22px;border:none}label{display:block;font-size:13px;font-weight:bold;color:#545965}input{display:block;width:100%;margin-top:6px;font-size:15px;font-weight:400;color:#111}input:focus{outline:2px solid #ab0017}#fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;margin:20px 0}.wide{grid-column:span 2}article{align-self:start;min-width:0}#stage{background:#e9e8e5;border-radius:10px;margin:18px 0;padding:7% 6%;display:grid;place-items:center}#stage>svg,#printout>svg{display:block;width:100%;height:auto;background:white;box-shadow:0 8px 24px #25201a20}#stage.page>svg{width:60%}small,p{font-size:13px;color:#606676;line-height:1.6}p{margin:15px 0 0}#printout{display:none}.row{flex-wrap:wrap}select{font-size:14px}#status{color:#a8001a} @media(max-width:800px){main{display:flex;flex-direction:column;padding:0 10px;margin:12px auto;gap:12px}article{order:-1;width:100%;padding:13px}#stage{padding:4%}header{padding:10px}strong{font-size:16px}button.primary{padding:11px}input{font-size:16px}}@page{size:A4 portrait;margin:0}@media print{header,main{display:none!important}html,body{background:white;width:210mm;margin:0;padding:0}#printout{display:block}#printout>svg{width:210mm;height:297mm;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);padding:0;border:1px solid #d9dce0;border-radius:16px;color:#20232b;box-shadow:0 16px 60px #15151545;overflow:hidden}dialog::backdrop{background:#16181d80}.recent-head{padding:20px 20px 16px;border-bottom:1px solid #eceef1;display:flex;align-items:center;justify-content:space-between;gap:10px}.recent-head h2{font-size:19px}.recent-head p{margin:3px 0 0}.recent-list{padding:4px 20px;max-height:min(55vh,540px);overflow:auto;overscroll-behavior:contain}.recent-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eff0f2}.recent-item:last-child{border-bottom:0}.recent-open{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:7px}.recent-open:hover,.recent-open:focus-visible{background:#f4f5f7;outline:1px solid #cfd2d7}.recent-name{display:block;font-size:16px;color:#20232b;overflow-wrap:anywhere}.recent-detail{display:block;font-size:13px;font-weight:400;color:#656976;margin-top:4px;overflow-wrap:anywhere}.recent-delete{color:#b00020;flex-shrink:0;min-height:38px}.recent-empty{padding:32px 10px;text-align:center;color:#656976;margin:0}.recent-foot{padding:14px 20px;border-top:1px solid #eceef1;display:flex;align-items:center;justify-content:space-between;gap:12px}.recent-total{font-size:13px;color:#606676}.form-actions{margin-top:12px;justify-content:flex-start}.count-pill{color:#ab0017;font-size:12px;margin-left:4px}#recent{white-space:nowrap}#status{min-height:1.6em}@media print{dialog{display:none!important}}
 </style>
 <header><strong><b>Hi</b>명함 제작기</strong><button class="primary" id="go">A4 인쇄 / PDF 저장</button></header>
-<main><aside><section><h2>명함 정보</h2><button id="clear">초기화</button></section><div id="fields"></div><div class="row"><button id="load">정보 불러오기</button><button id="save">정보 파일 저장</button></div><input type="file" hidden style="display:none" id="file" accept=".json"><p>마지막 입력 정보는 이 브라우저에 자동 저장됩니다. 다음 접속 시 자동으로 불러오며, 다른 기기로 옮길 때는 정보 파일을 사용하세요. 공용 PC에서 사용한 뒤에는 초기화해 주세요.</p><p id="status" role="status" aria-live="polite"></p></aside>
+<main><aside><section><h2>명함 정보</h2><button id="recent">최근 목록 <span id="recentCount" class="count-pill">0/20</span></button></section><div id="fields"></div><div class="row"><button id="newCard">새 명함</button><button id="clear">입력 초기화</button></div><div class="row form-actions"><button id="load">정보 불러오기</button><button id="save">정보 파일 저장</button></div><input type="file" hidden style="display:none" id="file" accept=".json"><p>마지막 입력 정보와 최근 명함 20개는 이 브라우저에 자동 저장됩니다. 새 명함으로 다음 사람을 입력하거나 최근 목록에서 불러올 수 있습니다. 공용 PC에서는 최근 목록의 전체 삭제를 이용하세요.</p><p id="status" role="status" aria-live="polite"></p></aside>
 <article><section><h2>미리보기</h2><button id="toggle">A4 전체 보기</button></section><div id="stage"></div><div class="row"><strong style="font-size:15px">90 × 50 mm · 2열 5행</strong><select aria-label="재단선" id="marks"><option>안쪽 + 외곽 재단선</option><option>외곽 재단선만</option><option>재단선 없음</option></select></div><p>인쇄 설정에서 A4 세로 · 배율 100% · 여백 없음 · 머리글 및 바닥글 해제를 선택하세요. 한 면에 같은 명함 10장이 인쇄됩니다.</p></article></main><div id="printout"></div>
+<dialog id="recentDialog" aria-labelledby="recentTitle"><div class="recent-head"><div><h2 id="recentTitle">최근 명함</h2><p>항목을 누르면 명함 정보를 불러옵니다.</p></div><button type="button" id="closeRecent" aria-label="최근 목록 닫기">닫기</button></div><div id="recentList" class="recent-list"></div><div class="recent-foot"><span id="recentTotal" class="recent-total"></span><button type="button" id="clearAllRecent" class="recent-delete">전체 삭제</button></div></dialog>
 <template id="base">
 <svg xmlns="http://www.w3.org/2000/svg" width="90mm" height="50mm" viewBox="0 0 1080 600">
 <g font-weight="bold" font-family="Noto Sans CJK KR" fill="#000000">
@@ -22,30 +24,89 @@
 <script>
 const $=id=>document.getElementById(id),keys=['이름','직책','매장명','추천인코드','휴대폰','매장 전화','이메일','주소'],defaults=['','','은평롯데몰','','','02-6975-5222','','서울특별시 은평구 통일로 1050 은평롯데몰 2층'],ns='http://www.w3.org/2000/svg';
 let full=false;
-const storageKey='hi-name:last-used:v1';
+const storageKey='hi-name:state:v3', legacyKey='hi-name:last-used:v1', limit=20;
+let records=[],activeId=null,dirty=false;
 function status(message,error=false){$('status').textContent=message;$('status').style.color=error?'#a8001a':'#237641'}
+const makeId=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const values=()=>fields.map(a=>a.value);
+const sameName=(a,b)=>a.trim().replace(/\s+/g,'')===b.trim().replace(/\s+/g,'');
+const phone=v=>v.replace(/\D/g,'');
+const validValues=v=>Array.isArray(v)&&v.length===keys.length&&v.every(x=>typeof x==='string');
+function count(){ $('recentCount').textContent=records.length+'/'+limit }
 function persist(message='자동 저장 완료 · 다음 접속 시 복원됩니다.'){
+ count();
  try{
-  localStorage.setItem(storageKey,JSON.stringify({version:1,values:fields.map(a=>a.value),marks:$('marks').selectedIndex}));
-  status(message);
- }catch{status('이 브라우저에서 자동 저장이 차단되었습니다. 정보 파일을 저장해 주세요.',true)}
+  localStorage.setItem(storageKey,JSON.stringify({version:3,values:values(),marks:$('marks').selectedIndex,records,activeId,dirty}));
+  localStorage.removeItem(legacyKey);
+  status(message);return true;
+ }catch{status('이 브라우저에서 자동 저장이 차단되었습니다. 정보 파일을 저장해 주세요.',true);return false}
 }
 function restore(){
- let data;
+ let data,legacy=false;
  try{
-  const raw=localStorage.getItem(storageKey);
-  if(raw!==null){
-   data=JSON.parse(raw);
-   if(data.version!==1||!Array.isArray(data.values)||data.values.length!==keys.length||!data.values.every(v=>typeof v==='string'))throw Error('invalid storage');
-  }
- }catch{
-  fill(defaults);status('저장 정보를 읽지 못했습니다. 정보 파일을 불러오거나 다시 입력해 주세요.',true);return;
+  let raw=localStorage.getItem(storageKey);
+  if(raw===null){raw=localStorage.getItem(legacyKey);legacy=raw!==null;}
+  if(raw!==null){data=JSON.parse(raw);if(!validValues(data.values)||![1,3].includes(data.version))throw Error('invalid storage')}
+ }catch{fill(defaults);count();status('저장 정보를 읽지 못했습니다. 정보 파일을 불러오거나 다시 입력해 주세요.',true);return}
+ if(!data){fill(defaults);count();status('입력하면 이 브라우저에 자동 저장됩니다.');return}
+ if(Array.isArray(data.records)){
+  const seen=new Set();
+  records=data.records.filter(r=>r&&typeof r.id==='string'&&!seen.has(r.id)&&validValues(r.values)&&r.values[0].trim()&&Number.isFinite(r.at)&&(seen.add(r.id),true)).slice(0,limit);
  }
- if(!data){fill(defaults);status('입력하면 이 브라우저에 자동 저장됩니다.');return}
+ activeId=records.some(r=>r.id===data.activeId)?data.activeId:null;
+ dirty=Boolean(data.dirty)||legacy;
  if(Number.isInteger(data.marks)&&data.marks>=0&&data.marks<=2)$('marks').selectedIndex=data.marks;
- fill(data.values);status('마지막 사용 정보를 불러왔습니다.');
+ fill(data.values);count();
+ if(legacy){if(!commitRecent())persist('마지막 사용 정보를 불러왔습니다.')}
+ else status('마지막 사용 정보를 불러왔습니다.');
 }
-const fields=keys.map((key,i)=>{let l=document.createElement('label'),a=document.createElement('input');l.textContent=key;l.append(a);if(i>5)l.className='wide';$('fields').append(l);a.maxLength=[10,12,24,14,18,18,60,65][i];a.placeholder=['이름 입력','직책 입력','매장명','선택 입력','010-0000-0000','매장 전화','이메일 입력','주소 입력'][i];a.oninput=()=>{if([4,5].includes(i)&&/^\d{9,11}$/.test(a.value)&&((a.value.startsWith('02')&&a.value.length===10)||a.value.length===11))a.value=a.value.replace(/^(02|0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3');persist();render()};return a});
+// A name edit can start a new record. Within an existing record, all other edits update that record.
+// Changes to a record are committed on leaving a field or using/switching the card, not on each keystroke.
+function commitRecent(force=false){
+ const v=values().map(x=>x.trim());
+ if(!v[0])return false;
+ if(!dirty&&!force&&records.some(r=>r.id===activeId))return false;
+ let record=records.find(r=>r.id===activeId&&sameName(r.values[0],v[0]));
+ if(!record)record=records.find(r=>sameName(r.values[0],v[0])&&phone(r.values[4])===phone(v[4]));
+ const id=record?.id||makeId();
+ records=[{id,values:v,at:Date.now()},...records.filter(r=>r.id!==id)].slice(0,limit);
+ activeId=id;dirty=false;persist('최근 명함에 자동 저장되었습니다.');return true;
+}
+function clearDraft(v=defaults,message='입력 정보를 초기화했습니다. 최근 목록은 유지됩니다.'){
+ activeId=null;dirty=false;fill(v);persist(message);
+}
+function drawRecent(){
+ count();$('recentTotal').textContent='총 '+records.length+'개 · 최대 '+limit+'개';
+ $('clearAllRecent').disabled=records.length===0&&!values()[0].trim();
+ const list=$('recentList');list.replaceChildren();
+ if(!records.length){const p=document.createElement('p');p.className='recent-empty';p.textContent='저장된 명함이 없습니다.';list.append(p);return}
+ for(const r of records){
+  const item=document.createElement('div');item.className='recent-item';
+  const open=document.createElement('button');open.type='button';open.className='recent-open';
+  const name=document.createElement('span');name.className='recent-name';name.textContent=r.values[0]+(r.values[1]?' · '+r.values[1]:'');
+  const detail=document.createElement('span');detail.className='recent-detail';detail.textContent=[r.values[2],r.values[4],new Date(r.at).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})].filter(Boolean).join(' · ');
+  open.append(name,detail);
+  open.onclick=()=>loadRecent(r.id);
+  const del=document.createElement('button');del.type='button';del.className='recent-delete';del.textContent='삭제';del.setAttribute('aria-label',r.values[0]+' 명함 삭제');del.onclick=()=>deleteRecent(r.id);
+  item.append(open,del);list.append(item);
+ }
+}
+function loadRecent(id){
+ const r=records.find(r=>r.id===id);if(!r)return;
+ commitRecent();activeId=id;dirty=false;fill(r.values);
+ records=[{...r,at:Date.now()},...records.filter(e=>e.id!==id)].slice(0,limit);
+ persist(r.values[0]+' 명함을 불러왔습니다.');$('recentDialog').close();
+}
+function deleteRecent(id){
+ const r=records.find(r=>r.id===id);if(!r)return;
+ const isCurrent=activeId===id&&sameName(values()[0],r.values[0]);
+ if(!confirm(r.values[0]+' 명함을 최근 목록에서 삭제할까요?'+(isCurrent?' 현재 입력 정보도 초기화됩니다.':'')))return;
+ records=records.filter(e=>e.id!==id);
+ if(isCurrent)clearDraft(defaults,'명함을 삭제하고 입력 정보를 초기화했습니다.');
+ else{if(activeId===id)activeId=null;persist('최근 목록에서 삭제했습니다.')}
+ drawRecent();
+}
+const fields=keys.map((key,i)=>{let l=document.createElement('label'),a=document.createElement('input');l.textContent=key;l.append(a);if(i>5)l.className='wide';$('fields').append(l);a.maxLength=[10,12,24,14,18,18,60,65][i];a.placeholder=['이름 입력','직책 입력','매장명','선택 입력','010-0000-0000','매장 전화','이메일 입력','주소 입력'][i];a.oninput=()=>{if([4,5].includes(i)&&/^\d{9,11}$/.test(a.value)&&((a.value.startsWith('02')&&a.value.length===10)||a.value.length===11))a.value=a.value.replace(/^(02|0\d\d)(\d{3,4})(\d{4})$/,'$1-$2-$3');dirty=true;persist();render()};a.onchange=()=>{if(dirty)commitRecent()};return a});
 function fill(v){fields.forEach((a,i)=>a.value=v[i].slice(0,a.maxLength));render()}
 function render(){
 let v=fields.map(a=>a.value.trim()),s=$('base').content.firstElementChild.cloneNode(true);
@@ -62,14 +123,18 @@ function cut(d,dash=false){let p=document.createElementNS(ns,'path');p.setAttrib
 if(mode<2){for(let x of [180,1260,2340])cut('M'+x+' 210v60 M'+x+' 3294v60');for(let y=282;y<=3282;y+=600){cut('M108 '+y+'h60 M2352 '+y+'h60');if(!mode&&y>282&&y<3282)cut('M180 '+y+'h2160',true)}if(!mode)cut('M1260 282v3000',true)}
 $('printout').replaceChildren(sheet);$('stage').classList.toggle('page',full);if(full)$('stage').replaceChildren(sheet.cloneNode(true))}
 $('marks').onchange=()=>{persist();render()};$('toggle').onclick=()=>{full=!full;$('toggle').textContent=full?'명함 한 장 보기':'A4 전체 보기';render()};
-$('go').onclick=()=>{if(!fields[0].value.trim()){fields[0].focus();alert('이름을 입력해 주세요.');return}persist();render();window.print()};
-$('clear').onclick=()=>{
- if(!confirm('입력한 정보와 이 브라우저에 자동 저장된 정보를 모두 초기화할까요?'))return;
- $('marks').selectedIndex=0;fill(defaults);
- try{localStorage.removeItem(storageKey);status('저장된 정보를 삭제했습니다.')}
- catch{status('화면은 초기화했지만 브라우저 저장 정보 삭제에 실패했습니다. 사이트 데이터 삭제를 확인해 주세요.',true)}
+$('go').onclick=()=>{if(!fields[0].value.trim()){fields[0].focus();alert('이름을 입력해 주세요.');return}commitRecent(true);render();window.print()};
+$('recent').onclick=()=>{commitRecent();drawRecent();$('recentDialog').showModal()};
+$('closeRecent').onclick=()=>$('recentDialog').close();
+$('clearAllRecent').onclick=()=>{
+ if(!confirm('최근 명함 목록 전체와 현재 입력 정보를 삭제할까요?'))return;
+ records=[];clearDraft(defaults,'모든 명함 정보를 삭제했습니다.');drawRecent();
 };
-$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(keys.map((k,i)=>[k,fields[i].value])))],{type:'application/json'}));a.download='명함정보.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$('load').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!keys.every(k=>typeof data[k]==='string'))throw Error();fill(keys.map(k=>data[k]));persist('정보를 불러와 자동 저장했습니다.')}catch{status('명함 정보 파일을 확인해 주세요.',true)}e.target.value=''};
+$('newCard').onclick=()=>{commitRecent();const v=values();clearDraft(['','',v[2],'','',v[5],'',v[7]],'새 명함을 입력해 주세요.');fields[0].focus()};
+$('clear').onclick=()=>{if(confirm('현재 입력만 초기화할까요? 최근 목록은 유지됩니다.'))clearDraft()};
+$('save').onclick=()=>{commitRecent();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(keys.map((k,i)=>[k,fields[i].value])))],{type:'application/json'}));a.download='명함정보.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('load').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!keys.every(k=>typeof data[k]==='string'))throw Error();commitRecent();activeId=null;dirty=true;fill(keys.map(k=>data[k]));if(!commitRecent())persist('정보를 불러와 자동 저장했습니다.')}catch{status('명함 정보 파일을 확인해 주세요.',true)}e.target.value=''};
 restore();
+window.addEventListener('pagehide',()=>{if(dirty)commitRecent()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)commitRecent()});
 </script></html>
